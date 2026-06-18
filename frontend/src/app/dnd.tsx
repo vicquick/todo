@@ -60,3 +60,27 @@ export function DndRoot({ children }: { children: ReactNode }) {
     </DndProvider>
   );
 }
+
+/**
+ * Fractional index for a drop between two neighbours (same scheme as task
+ * reorder): midpoint when both exist, else step ±1 past the single edge.
+ * `ordered` is the list MINUS the dragged item, already sorted by position.
+ * Returns the new position, or null if nothing to do.
+ */
+export function reorderPosition<T extends { id: string; position?: number }>(
+  ordered: T[],
+  targetId: string,
+  gap: "above" | "below",
+): number | null {
+  const targetIdx = ordered.findIndex((i) => i.id === targetId);
+  if (targetIdx < 0) return null;
+  const insertIdx = gap === "above" ? targetIdx : targetIdx + 1;
+  const prev = ordered[insertIdx - 1];
+  const next = ordered[insertIdx];
+  const p = prev?.position ?? 0;
+  const n = next?.position ?? 0;
+  if (prev && next) return (p + n) / 2;
+  if (next) return n - 1;
+  if (prev) return p + 1;
+  return null;
+}

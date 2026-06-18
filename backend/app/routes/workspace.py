@@ -21,7 +21,7 @@ async def fetch_workspaces(current_user: currentUser, session: SessionDep):
     result = await session.scalars(
         select(Workspace)
         .where(Workspace.user_id == current_user.id)
-        .order_by(Workspace.created_at)
+        .order_by(Workspace.position, Workspace.created_at)
     )
     return result.all()
 
@@ -114,6 +114,8 @@ async def update_workspace_partial(
                 detail="workspace already present",
             )
         workspace.name = update.name
+    if update.position is not None:
+        workspace.position = update.position
     workspace.updated_at = utcnow()
     await session.commit()
     return workspace

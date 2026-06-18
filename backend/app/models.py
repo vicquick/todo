@@ -54,6 +54,10 @@ class Workspace(Base, TimestampMixin):
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
     name: Mapped[str] = mapped_column(String(100))
+    # manual sort order — fractional indexing, seeded from creation time
+    position: Mapped[float] = mapped_column(
+        Float, default=lambda: datetime.now(UTC).timestamp()
+    )
 
 
 class List(Base, TimestampMixin):
@@ -68,6 +72,10 @@ class List(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(100))
     description: Mapped[str | None] = mapped_column(String(200), nullable=True)
     image_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # manual sort order — fractional indexing, seeded from creation time
+    position: Mapped[float] = mapped_column(
+        Float, default=lambda: datetime.now(UTC).timestamp()
+    )
 
     items: Mapped[list["Item"]] = relationship(
         cascade="all, delete-orphan",

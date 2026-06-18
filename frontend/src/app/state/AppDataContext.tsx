@@ -6,6 +6,9 @@ import { useAuth } from "../auth/AuthContext";
 
 const ACTIVE_WS_KEY = "cairn.activeWorkspace";
 
+const byPosition = (a: Workspace, b: Workspace) =>
+  (a.position ?? 0) - (b.position ?? 0);
+
 type Ctx = {
   ready: boolean;
 
@@ -15,6 +18,7 @@ type Ctx = {
   refreshWorkspaces: () => Promise<Workspace[]>;
   createWorkspace: (name: string) => Promise<Workspace>;
   renameWorkspace: (id: string, name: string) => Promise<Workspace>;
+  reorderWorkspace: (id: string, position: number) => Promise<void>;
   deleteWorkspace: (id: string) => Promise<void>;
 
   tags: Tag[];
@@ -35,7 +39,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const loadedFor = useRef<string | null>(null);
 
   const refreshWorkspaces = useCallback(async () => {
-    const ws = await api.fetchWorkspaces();
+    const ws = (await api.fetchWorkspaces()).slice().sort(byPosition);
     setWorkspaces(ws);
     return ws;
   }, []);
@@ -96,14 +100,29 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
   const createWorkspace = useCallback(async (name: string) => {
     const w = await api.createWorkspace(name);
-    setWorkspaces((arr) => [w, ...arr]);
+    // new workspace carries the highest position (creation epoch) → append + sort
+    setWorkspaces((arr) => [...arr, w].sort(byPosition));
     return w;
   }, []);
 
   const renameWorkspace = useCallback(async (id: string, name: string) => {
-    const w = await api.updateWorkspace(id, name);
+    const w = await api.updateWorkspace(id, { name });
     setWorkspaces((arr) => arr.map((x) => x.id === id ? { ...x, ...w } : x));
     return w;
+  }, []);
+
+  const reorderWorkspace = useCallback(async (id: string, position: number) => {
+    let prev: Workspace[] = [];
+    setWorkspaces((arr) => {
+      prev = arr;
+      return arr.map((x) => x.id === id ? { ...x, position } : x).sort(byPosition);
+    });
+    try {
+      await api.updateWorkspace(id, { position });
+    } catch (e) {
+      setWorkspaces(prev);
+      throw e;
+    }
   }, []);
 
   const deleteWorkspace = useCallback(async (id: string) => {
@@ -136,10 +155,10 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Ctx>(() => ({
     ready,
     workspaces, activeWorkspaceId, setActiveWorkspace,
-    refreshWorkspaces, createWorkspace, renameWorkspace, deleteWorkspace,
+    refreshWorkspaces, createWorkspace, renameWorkspace, reorderWorkspace, deleteWorkspace,
     tags, refreshTags, createTag, renameTag, deleteTag,
   }), [ready, workspaces, activeWorkspaceId, setActiveWorkspace,
-       refreshWorkspaces, createWorkspace, renameWorkspace, deleteWorkspace,
+       refreshWorkspaces, createWorkspace, renameWorkspace, reorderWorkspace, deleteWorkspace,
        tags, refreshTags, createTag, renameTag, deleteTag]);
 
   return <AppDataCtx.Provider value={value}>{children}</AppDataCtx.Provider>;

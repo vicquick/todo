@@ -14,6 +14,7 @@ class WorkspaceCreate(WorkspaceBase):
 class WorkspaceUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     user_id: UUID | None = None
+    position: float | None = Field(default=None)
 
 
 class WorkspaceResponse(WorkspaceBase):
@@ -21,5 +22,6 @@ class WorkspaceResponse(WorkspaceBase):
 
     id: UUID
     user_id: UUID
+    position: float = 0
     created_at: datetime
     updated_at: datetime

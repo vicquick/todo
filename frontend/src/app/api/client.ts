@@ -104,6 +104,7 @@ export type Workspace = {
   id: string;
   name: string;
   user_id?: string;
+  position?: number;
   created_at?: string;
   updated_at?: string;
 };
@@ -128,6 +129,7 @@ export type ServerList = {
   name: string;
   description?: string | null;
   image_mime?: string | null;
+  position?: number;
   items?: ServerItem[];
   item_count?: number;
   completed_count?: number;
@@ -181,6 +183,7 @@ export function toTodoList(l: ServerList): TodoList {
     completedCount: l.items
       ? items.filter((x) => x.checked).length
       : (l.completed_count ?? 0),
+    position: l.position ?? 0,
     accent: accentFor(l.id),
   };
 }
@@ -317,11 +320,11 @@ export async function getWorkspace(id: string): Promise<Workspace> {
 
 export async function updateWorkspace(
   id: string,
-  name: string,
+  patch: { name?: string; position?: number },
 ): Promise<Workspace> {
   return request<Workspace>(`/api/workspaces/${id}`, {
     method: "PATCH",
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(patch),
   });
 }
 
@@ -379,7 +382,7 @@ export async function renameList(
 export async function updateList(
   workspaceId: string,
   listId: string,
-  patch: { name?: string; description?: string | null },
+  patch: { name?: string; description?: string | null; position?: number },
 ): Promise<{ list: TodoList; items: TodoItem[] }> {
   const data = await request<ServerList>(
     `/api/workspaces/${workspaceId}/lists/${listId}`,

@@ -18,6 +18,7 @@ class ListResponse(ListBase):
     id: UUID
     description: str | None = None
     image_mime: str | None = None
+    position: float = 0
     items: list[ItemResponse]
     created_at: datetime
     updated_at: datetime
@@ -34,6 +35,7 @@ class ListCreate(ListBase):
 class ListUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=200)
+    position: float | None = Field(default=None)
 
 
 class ListSummary(BaseModel):
@@ -41,6 +43,7 @@ class ListSummary(BaseModel):
     name: str
     description: str | None = None
     image_mime: str | None = None
+    position: float = 0
     item_count: int
     completed_count: int = 0
     created_at: datetime

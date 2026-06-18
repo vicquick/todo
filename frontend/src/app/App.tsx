@@ -274,7 +274,8 @@ function Dashboard({
     setCreatingList(true);
     try {
       const { list, items } = await api.createList(wsId, name);
-      setLists((ls) => [list, ...ls]);
+      // new project carries the highest position (creation epoch) → append
+      setLists((ls) => [...ls, list]);
       setItemsByList((m) => ({ ...m, [list.id]: items }));
       setSelectedId(list.id);
       toast.success(`Created "${name}"`);
@@ -282,6 +283,22 @@ function Dashboard({
       toast.error("Couldn't create project", { description: e?.message });
     } finally {
       setCreatingList(false);
+    }
+  };
+
+  const onReorderList = async (id: string, position: number) => {
+    if (!wsId) return;
+    const prev = lists;
+    setLists((ls) =>
+      ls
+        .map((l) => (l.id === id ? { ...l, position } : l))
+        .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+    );
+    try {
+      await api.updateList(wsId, id, { position });
+    } catch (e: any) {
+      setLists(prev);
+      toast.error("Couldn't reorder project", { description: e?.message });
     }
   };
 
@@ -641,6 +658,7 @@ function Dashboard({
               onDelete={requestDeleteList}
               onCreate={onCreateList}
               onRename={onRenameList}
+              onReorder={onReorderList}
               loading={showLoading}
               creating={creatingList}
               error={

@@ -1,4 +1,6 @@
-import { Plus, Trash2, ListChecks, Loader2, AlertCircle, Pencil, MoreHorizontal, Settings, LogOut, Check, X, Plug } from "lucide-react";
+import { Plus, Trash2, ListChecks, Loader2, AlertCircle, Pencil, MoreHorizontal, Settings, LogOut, Check, X, Plug, GripVertical } from "lucide-react";
+import { useDrag, useDrop } from "react-dnd";
+import { DndRoot, reorderPosition } from "../../dnd";
 import { useAI } from "../../state/AIContext";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { motion, AnimatePresence } from "motion/react";
@@ -19,6 +21,7 @@ export type TodoList = {
   imageMime?: string | null;
   itemCount: number;
   completedCount: number;
+  position?: number;
   accent: "orange" | "aqua" | "purple" | "blue" | "yellow" | "green";
 };
 
@@ -38,6 +41,7 @@ type Props = {
   onDelete: (id: string) => void;
   onCreate: (name: string) => void;
   onRename: (id: string, name: string) => void;
+  onReorder?: (id: string, position: number) => void;
   loading?: boolean;
   creating?: boolean;
   error?: string | null;
@@ -45,7 +49,7 @@ type Props = {
   disabled?: boolean;
 };
 
-export function Sidebar({ lists, selectedId, onSelect, onDelete, onCreate, onRename, loading, creating, error, onLogout, disabled }: Props) {
+export function Sidebar({ lists, selectedId, onSelect, onDelete, onCreate, onRename, onReorder, loading, creating, error, onLogout, disabled }: Props) {
   const { user } = useAuth();
   const { mcp, privacy } = useAI();
   const [name, setName] = useState("");
@@ -147,76 +151,156 @@ export function Sidebar({ lists, selectedId, onSelect, onDelete, onCreate, onRen
             <p className="text-xs text-muted-foreground">Create your first project above.</p>
           </div>
         ) : (
-          <ul className="space-y-0.5">
-            <AnimatePresence initial={false}>
-              {lists.map((l) => {
-                const active = l.id === selectedId;
-                const isRenaming = renamingId === l.id;
-                return (
-                  <motion.li
-                    key={l.id}
-                    layout
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.18, ease: "easeOut" }}
-                  >
-                    {isRenaming ? (
+          <DndRoot>
+            <ul className="space-y-0.5">
+              <AnimatePresence initial={false}>
+                {lists.map((l) => (
+                  renamingId === l.id ? (
+                    <motion.li key={l.id} layout
+                      initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.18, ease: "easeOut" }}>
                       <RenameRow
                         accent={accentVar[l.accent]}
                         initial={l.name}
                         onCancel={() => setRenamingId(null)}
                         onSave={(name) => { onRename(l.id, name); setRenamingId(null); }}
                       />
-                    ) : (
-                      <div
-                        className={`group relative w-full rounded-lg pl-3.5 pr-1.5 py-2.5 flex items-center gap-3 transition-colors cursor-pointer ${
-                          active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/60 text-sidebar-foreground"
-                        }`}
-                        onClick={() => onSelect(l.id)}
-                      >
-                        <span aria-hidden
-                          className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
-                          style={{ background: accentVar[l.accent] }} />
-                        <ProgressRing
-                          done={l.completedCount}
-                          total={l.itemCount}
-                          accent={accentVar[l.accent]}
-                          active={active}
-                        />
-                        <span className="flex-1 truncate text-[0.92rem]">{l.name}</span>
-                        <span className="font-mono text-[0.7rem] text-muted-foreground tabular-nums">
-                          {l.completedCount}/{l.itemCount}
-                        </span>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button onClick={(e) => e.stopPropagation()} aria-label={`More for ${l.name}`}
-                              className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted/60">
-                              <MoreHorizontal className="size-3.5" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                            <DropdownMenuItem onClick={() => setRenamingId(l.id)}>
-                              <Pencil className="size-4" /> Rename
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => onDelete(l.id)} className="text-destructive focus:text-destructive">
-                              <Trash2 className="size-4" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    )}
-                  </motion.li>
-                );
-              })}
-            </AnimatePresence>
-          </ul>
+                    </motion.li>
+                  ) : (
+                    <ProjectRow
+                      key={l.id}
+                      list={l}
+                      active={l.id === selectedId}
+                      lists={lists}
+                      reorderable={!!onReorder}
+                      onSelect={onSelect}
+                      onDelete={onDelete}
+                      onStartRename={() => setRenamingId(l.id)}
+                      onReorder={onReorder}
+                    />
+                  )
+                ))}
+              </AnimatePresence>
+            </ul>
+          </DndRoot>
         )}
       </nav>
 
       <Footer onLogout={onLogout} />
     </aside>
+  );
+}
+
+function ProjectRow({ list: l, active, lists, reorderable, onSelect, onDelete, onStartRename, onReorder }: {
+  list: TodoList;
+  active: boolean;
+  lists: TodoList[];
+  reorderable: boolean;
+  onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
+  onStartRename: () => void;
+  onReorder?: (id: string, position: number) => void;
+}) {
+  const liRef = useRef<HTMLLIElement | null>(null);
+  const gapRef = useRef<"above" | "below">("above");
+  const [gap, setGap] = useState<"above" | "below" | null>(null);
+
+  const [{ isDragging }, dragRef, previewRef] = useDrag(
+    () => ({
+      type: "sidebar-project",
+      item: { id: l.id },
+      canDrag: reorderable,
+      collect: (m) => ({ isDragging: m.isDragging() }),
+    }),
+    [l.id, reorderable],
+  );
+  const [{ isOver }, dropRef] = useDrop(
+    () => ({
+      accept: "sidebar-project",
+      canDrop: () => reorderable,
+      hover: (_d, monitor) => {
+        const node = liRef.current;
+        const off = monitor.getClientOffset();
+        if (!node || !off) return;
+        const rect = node.getBoundingClientRect();
+        const half = off.y < rect.top + rect.height / 2 ? "above" : "below";
+        gapRef.current = half;
+        setGap(half);
+      },
+      drop: (d: { id: string }) => {
+        if (d.id === l.id) return;
+        const ordered = [...lists]
+          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+          .filter((x) => x.id !== d.id);
+        const pos = reorderPosition(ordered, l.id, gapRef.current);
+        if (pos !== null) onReorder?.(d.id, pos);
+      },
+      collect: (m) => ({ isOver: m.isOver() && m.canDrop() }),
+    }),
+    [l.id, lists, reorderable, onReorder],
+  );
+  useEffect(() => { if (!isOver) setGap(null); }, [isOver]);
+
+  const accent = accentVar[l.accent];
+
+  return (
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -8 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+      ref={(node) => { liRef.current = node as HTMLLIElement | null; dropRef(node as any); previewRef(node as any); }}
+      style={{
+        ...(isOver && gap === "above" ? { boxShadow: `0 -3px 0 -1px ${accent}` } : {}),
+        ...(isOver && gap === "below" ? { boxShadow: `0 3px 0 -1px ${accent}` } : {}),
+      }}
+      className={isDragging ? "opacity-40" : ""}
+    >
+      <div
+        className={`group relative w-full rounded-lg pl-1 pr-1.5 py-2.5 flex items-center gap-1.5 transition-colors cursor-pointer ${
+          active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/60 text-sidebar-foreground"
+        }`}
+        onClick={() => onSelect(l.id)}
+      >
+        <span aria-hidden
+          className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
+          style={{ background: accent }} />
+        {reorderable && (
+          <button
+            ref={dragRef as any}
+            type="button"
+            aria-label="Drag to reorder"
+            onClick={(e) => e.stopPropagation()}
+            className="cursor-grab active:cursor-grabbing touch-none p-0.5 text-muted-foreground/40 opacity-0 group-hover:opacity-100 max-md:opacity-100 transition-opacity shrink-0"
+          >
+            <GripVertical className="size-3.5" />
+          </button>
+        )}
+        <ProgressRing done={l.completedCount} total={l.itemCount} accent={accent} active={active} />
+        <span className="flex-1 truncate text-[0.92rem]">{l.name}</span>
+        <span className="font-mono text-[0.7rem] text-muted-foreground tabular-nums">
+          {l.completedCount}/{l.itemCount}
+        </span>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button onClick={(e) => e.stopPropagation()} aria-label={`More for ${l.name}`}
+              className="opacity-0 group-hover:opacity-100 focus:opacity-100 max-md:opacity-100 transition-opacity rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-muted/60">
+              <MoreHorizontal className="size-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenuItem onClick={onStartRename}>
+              <Pencil className="size-4" /> Rename
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onDelete(l.id)} className="text-destructive focus:text-destructive">
+              <Trash2 className="size-4" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </motion.li>
   );
 }
 

@@ -81,13 +81,14 @@ async def fetch_lists(
             func.coalesce(
                 func.sum(case((Item.checked, 1), else_=0)), 0
             ).label("completed_count"),
+            ListModel.position,
             ListModel.created_at,
             ListModel.updated_at,
         )
         .outerjoin(Item, Item.list_id == ListModel.id)
         .where(ListModel.workspace_id == workspace_id)
         .group_by(ListModel.id)
-        .order_by(ListModel.created_at)
+        .order_by(ListModel.position, ListModel.created_at)
     )
     rows = (await session.execute(stmt)).all()
     return [
@@ -96,6 +97,7 @@ async def fetch_lists(
             name=row.name,
             description=row.description,
             image_mime=row.image_mime,
+            position=row.position,
             item_count=row.item_count,
             completed_count=int(row.completed_count or 0),
             created_at=row.created_at,
@@ -160,6 +162,8 @@ async def update_lists(
         todolist.name = changes["name"]
     if "description" in changes:
         todolist.description = changes["description"]
+    if changes.get("position") is not None:
+        todolist.position = changes["position"]
     todolist.updated_at = utcnow()
     await session.commit()
     return todolist
