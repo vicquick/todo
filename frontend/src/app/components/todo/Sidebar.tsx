@@ -251,10 +251,6 @@ function ProjectRow({ list: l, active, lists, reorderable, onSelect, onDelete, o
       exit={{ opacity: 0, x: -8 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
       ref={(node) => { liRef.current = node as HTMLLIElement | null; dropRef(node as any); previewRef(node as any); }}
-      style={{
-        ...(isOver && gap === "above" ? { boxShadow: `0 -3px 0 -1px ${accent}` } : {}),
-        ...(isOver && gap === "below" ? { boxShadow: `0 3px 0 -1px ${accent}` } : {}),
-      }}
       className={isDragging ? "opacity-40" : ""}
     >
       <div
@@ -263,6 +259,11 @@ function ProjectRow({ list: l, active, lists, reorderable, onSelect, onDelete, o
         }`}
         onClick={() => onSelect(l.id)}
       >
+        {/* drop indicator — mounted only while hovered, so it can't get stuck */}
+        {isOver && gap && (
+          <span aria-hidden className={`absolute left-1 right-1 h-[3px] rounded-full z-10 ${gap === "above" ? "-top-0.5" : "-bottom-0.5"}`}
+            style={{ background: accent }} />
+        )}
         <span aria-hidden
           className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
           style={{ background: accent }} />

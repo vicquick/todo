@@ -200,12 +200,13 @@ function WorkspaceRow({
   return (
     <li
       ref={(node) => { liRef.current = node; dropRef(node as any); previewRef(node as any); }}
-      className={`flex items-center gap-2 px-3 py-2.5 bg-card ${isDragging ? "opacity-40" : ""}`}
-      style={{
-        ...(isOver && gap === "above" ? { boxShadow: "inset 0 2px 0 0 var(--ring)" } : {}),
-        ...(isOver && gap === "below" ? { boxShadow: "inset 0 -2px 0 0 var(--ring)" } : {}),
-      }}
+      className={`relative flex items-center gap-2 px-3 py-2.5 bg-card ${isDragging ? "opacity-40" : ""}`}
     >
+      {/* drop indicator — mounted only while hovered, so it can't get stuck */}
+      {isOver && gap && (
+        <span aria-hidden className={`absolute left-0 right-0 h-[2px] z-10 ${gap === "above" ? "top-0" : "bottom-0"}`}
+          style={{ background: "var(--ring)" }} />
+      )}
       <button
         ref={dragRef as any}
         type="button"
