@@ -8,9 +8,25 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
     <link rel="apple-touch-icon" href="/favicon.svg?v=4" />
-    <meta name="theme-color" content="#fbf1c7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#282828" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbf1c7" />
     <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
+    <!-- Apply theme + palette before first paint to avoid any flash. -->
+    <script>
+      (function () {
+        try {
+          var mode = sessionStorage.getItem("cairn.theme");
+          var dark = mode === "dark" ||
+            (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var pal = localStorage.getItem("cairn.palette") || "gruvbox";
+          var r = document.documentElement;
+          r.classList.toggle("dark", dark);
+          if (pal && pal !== "gruvbox") r.setAttribute("data-palette", pal);
+          var bg = pal === "minimal" ? (dark ? "#0a0a0a" : "#ffffff") : (dark ? "#282828" : "#fbf1c7");
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", bg);
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>

@@ -142,6 +142,94 @@
   --shadow-lg: 0 2px 0 0 rgba(0,0,0,0.30), 0 22px 44px -14px rgba(0,0,0,0.70);
 }
 
+/* ============================================================
+   MINIMAL PALETTE  (orthogonal to light/dark)
+   ------------------------------------------------------------
+   Near-pure black/white surfaces (Vercel-style) + ONE warm clay
+   accent (Claude-ish). Selected via [data-palette="minimal"] on
+   <html>. Every project hue collapses to the single accent, so
+   the UI is monochrome with one point of colour. Red is kept for
+   destructive actions. Same semantic token NAMES → zero component
+   changes; only the values differ.
+   ============================================================ */
+[data-palette="minimal"] {
+  /* neutrals — remap the raw gb scale so direct gb-* users go mono */
+  --gb-bg0-h: #ffffff; --gb-bg0: #ffffff; --gb-bg0-s: #f4f4f5;
+  --gb-bg1: #f4f4f5;   --gb-bg2: #e4e4e7;  --gb-bg3: #d4d4d8; --gb-bg4: #a1a1aa;
+  --gb-fg0: #18181b;   --gb-fg1: #18181b;  --gb-fg2: #27272a; --gb-fg3: #3f3f46; --gb-fg4: #52525b;
+  /* every project hue → the single clay accent (mono + one accent) */
+  --gb-orange: #c15a32; --gb-orange-s: #a8430f;
+  --gb-aqua:   #c15a32; --gb-aqua-s:   #a8430f;
+  --gb-yellow: #c15a32; --gb-yellow-s: #a8430f;
+  --gb-blue:   #c15a32; --gb-blue-s:   #a8430f;
+  --gb-purple: #c15a32; --gb-purple-s: #a8430f;
+  --gb-green:  #c15a32; --gb-green-s:  #a8430f;
+  --gb-red:    #dc2626; --gb-red-s:    #b91c1c;   /* keep red for destructive */
+  --gb-gray:   #71717a;
+
+  --background: #ffffff;            --foreground: #18181b;
+  --card: #ffffff;                  --card-foreground: #18181b;
+  --popover: #ffffff;               --popover-foreground: #18181b;
+  --primary: #c15a32;               --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;             --secondary-foreground: #27272a;
+  --muted: #f4f4f5;                 --muted-foreground: #52525b;
+  --accent: #f4f4f5;                --accent-foreground: #18181b;
+  --destructive: #dc2626;           --destructive-foreground: #ffffff;
+  --success: #16a34a;               --warning: #ca8a04;            --info: #2563eb;
+  --border: rgba(24,24,27,0.10);    --border-strong: rgba(24,24,27,0.20);
+  --input: transparent;             --input-background: #f4f4f5;   --switch-background: #d4d4d8;
+  --ring: #c15a32;
+
+  --chart-1: #c15a32; --chart-2: #a1a1aa; --chart-3: #71717a; --chart-4: #d4d4d8; --chart-5: #52525b;
+
+  --sidebar: #fafafa;                       --sidebar-foreground: #18181b;
+  --sidebar-primary: #c15a32;               --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0f0f1;                --sidebar-accent-foreground: #18181b;
+  --sidebar-border: rgba(24,24,27,0.08);    --sidebar-ring: #c15a32;
+
+  --shadow-sm: 0 1px 0 0 rgba(0,0,0,0.02), 0 1px 2px -1px rgba(0,0,0,0.10);
+  --shadow-md: 0 1px 0 0 rgba(0,0,0,0.02), 0 6px 16px -8px rgba(0,0,0,0.16);
+  --shadow-lg: 0 2px 0 0 rgba(0,0,0,0.02), 0 18px 40px -12px rgba(0,0,0,0.22);
+}
+
+[data-palette="minimal"].dark {
+  --gb-bg0-h: #0a0a0a; --gb-bg0: #141414; --gb-bg0-s: #1a1a1a;
+  --gb-bg1: #1f1f1f;   --gb-bg2: #2e2e2e;  --gb-bg3: #3f3f3f; --gb-bg4: #525252;
+  --gb-fg0: #fafafa;   --gb-fg1: #ededed;  --gb-fg2: #d4d4d4; --gb-fg3: #a1a1a1; --gb-fg4: #a1a1a1;
+  --gb-orange: #cf6a44; --gb-orange-s: #e2754d;
+  --gb-aqua:   #cf6a44; --gb-aqua-s:   #e2754d;
+  --gb-yellow: #cf6a44; --gb-yellow-s: #e2754d;
+  --gb-blue:   #cf6a44; --gb-blue-s:   #e2754d;
+  --gb-purple: #cf6a44; --gb-purple-s: #e2754d;
+  --gb-green:  #cf6a44; --gb-green-s:  #e2754d;
+  --gb-red:    #ef4444; --gb-red-s:    #f87171;
+  --gb-gray:   #a1a1a1;
+
+  --background: #0a0a0a;            --foreground: #ededed;
+  --card: #141414;                  --card-foreground: #ededed;
+  --popover: #161616;               --popover-foreground: #ededed;
+  --primary: #c15a32;               --primary-foreground: #ffffff;
+  --secondary: #1a1a1a;             --secondary-foreground: #ededed;
+  --muted: #1a1a1a;                 --muted-foreground: #a1a1a1;
+  --accent: #1f1f1f;                --accent-foreground: #ededed;
+  --destructive: #ef4444;           --destructive-foreground: #ffffff;
+  --success: #22c55e;               --warning: #eab308;            --info: #3b82f6;
+  --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.18);
+  --input: #1f1f1f;                 --input-background: #1a1a1a;    --switch-background: #2e2e2e;
+  --ring: #c15a32;
+
+  --chart-1: #cf6a44; --chart-2: #a1a1a1; --chart-3: #d4d4d4; --chart-4: #525252; --chart-5: #737373;
+
+  --sidebar: #0a0a0a;                       --sidebar-foreground: #ededed;
+  --sidebar-primary: #c15a32;               --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1f1f1f;                --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: rgba(255,255,255,0.08); --sidebar-ring: #c15a32;
+  /* dark shadows inherit from .dark */
+}
+
+/* Minimal is flat — drop Gruvbox's coloured corner glow. */
+[data-palette="minimal"] body { background-image: none; }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

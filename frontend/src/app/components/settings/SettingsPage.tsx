@@ -21,7 +21,8 @@ import * as api from "../../api/client";
 import { WorkspacesSettingsTab } from "./WorkspacesSettingsTab";
 import { TagsSettingsTab } from "./TagsSettingsTab";
 import { RemindersSettingsTab } from "./RemindersSettingsTab";
-import { Layers, Tag as TagIcon, Bell, Info } from "lucide-react";
+import { Layers, Tag as TagIcon, Bell, Info, Palette as PaletteIcon } from "lucide-react";
+import { useTheme, type Palette } from "../../state/ThemeContext";
 
 type Tab = "profile" | "security" | "workspaces" | "tags" | "reminders" | "preferences" | "ai" | "mcp" | "privacy" | "about";
 
@@ -407,7 +408,13 @@ function SecurityTab() {
   );
 }
 
+const PALETTES: { id: Palette; name: string; blurb: string; swatches: [string, string, string] }[] = [
+  { id: "gruvbox", name: "Gruvbox", blurb: "Warm parchment & charcoal", swatches: ["#fbf1c7", "#d65d0e", "#282828"] },
+  { id: "minimal", name: "Minimal", blurb: "Near black & white, one accent", swatches: ["#ffffff", "#c15a32", "#0a0a0a"] },
+];
+
 function PreferencesTab({ dark, onToggleDark }: { dark: boolean; onToggleDark: () => void }) {
+  const { palette, setPalette } = useTheme();
   return (
     <SectionCard title="Preferences" description="Personalize your workspace.">
       <div className="flex items-center justify-between">
@@ -417,10 +424,48 @@ function PreferencesTab({ dark, onToggleDark }: { dark: boolean; onToggleDark: (
           </div>
           <div>
             <h4>Appearance</h4>
-            <p className="text-sm text-muted-foreground">Switch between light and dark Gruvbox.</p>
+            <p className="text-sm text-muted-foreground">Switch between light and dark.</p>
           </div>
         </div>
         <Switch checked={dark} onCheckedChange={onToggleDark} />
+      </div>
+
+      <div className="mt-6 pt-6 border-t border-border">
+        <div className="flex items-start gap-3 mb-3">
+          <div className="size-9 rounded-lg grid place-items-center bg-secondary shrink-0">
+            <PaletteIcon className="size-4" />
+          </div>
+          <div>
+            <h4>Palette</h4>
+            <p className="text-sm text-muted-foreground">Pick a colour palette. Applies in both light and dark.</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {PALETTES.map((p) => {
+            const active = palette === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPalette(p.id)}
+                aria-pressed={active}
+                className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
+                  active ? "border-ring ring-1 ring-ring/30 bg-accent/40" : "border-border hover:bg-muted/50"
+                }`}
+              >
+                <span className="flex shrink-0 overflow-hidden rounded-md border border-border-strong">
+                  {p.swatches.map((c, i) => (
+                    <span key={i} className="size-5" style={{ background: c }} aria-hidden />
+                  ))}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium truncate">{p.name}</span>
+                  <span className="block text-xs text-muted-foreground truncate">{p.blurb}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </SectionCard>
   );
