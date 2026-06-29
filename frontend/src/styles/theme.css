@@ -153,6 +153,9 @@
    changes; only the values differ.
    ============================================================ */
 [data-palette="minimal"] {
+  /* tell the browser to theme native UI (scrollbars, date/select controls)
+     to match — without this the OS paints a light scrollbar on dark surfaces */
+  color-scheme: light;
   /* neutrals — remap the raw gb scale so direct gb-* users go mono */
   --gb-bg0-h: #ffffff; --gb-bg0: #ffffff; --gb-bg0-s: #f4f4f5;
   --gb-bg1: #f4f4f5;   --gb-bg2: #e4e4e7;  --gb-bg3: #d4d4d8; --gb-bg4: #a1a1aa;
@@ -193,6 +196,7 @@
 }
 
 [data-palette="minimal"].dark {
+  color-scheme: dark;
   --gb-bg0-h: #0a0a0a; --gb-bg0: #141414; --gb-bg0-s: #1a1a1a;
   --gb-bg1: #1f1f1f;   --gb-bg2: #2e2e2e;  --gb-bg3: #3f3f3f; --gb-bg4: #525252;
   --gb-fg0: #fafafa;   --gb-fg1: #ededed;  --gb-fg2: #d4d4d4; --gb-fg3: #a1a1a1; --gb-fg4: #a1a1a1;
