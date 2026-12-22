@@ -6,3 +6,4 @@ pwdlib[argon2]>=0.3.0
 pyjwt>=2.13.0
 sqlalchemy>=2.0
 greenlet>=3.0
+mcp>=1.12,<2
